@@ -3,6 +3,7 @@
 #define UNIT_MAC 0x02
 #define USE_ESPNOW
 #define USE_MQTT
+#define USE_WIFI
 
 // Replace with your local bench Wi-Fi / MQTT broker settings
 #define WIFI_SSID "YOUR_WIFI_SSID"
