@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../src/fdrs_globals.h"
+
 #define UNIT_MAC 0x02
 #define USE_ESPNOW
 #define USE_MQTT

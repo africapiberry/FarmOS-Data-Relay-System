@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../src/fdrs_globals.h"
+
 #define UNIT_MAC 0x01
 #define GTWY_MAC 0x02
 
