@@ -1,1 +1,70 @@
+name: Build FDRS Firmware (.bin)
 
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/**"
+      - "libraries/**"
+      - ".github/workflows/build-fdrs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-esp32-fdrs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v1
+
+      - name: Configure ESP32 core index
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+
+      - name: Install FDRS dependencies
+        run: |
+          arduino-cli lib install "ArduinoJson" "PubSubClient"
+
+      - name: Compile ESP-NOW Sensor (.bin)
+        run: |
+          mkdir -p out/sensor_espnow
+          arduino-cli compile \
+            --fqbn esp32:esp32:esp32 \
+            --libraries ./libraries \
+            --output-dir out/sensor_espnow \
+            --export-binaries \
+            firmware/sensor_espnow
+
+      - name: Compile MQTT Gateway (.bin)
+        run: |
+          mkdir -p out/gateway_mqtt
+          arduino-cli compile \
+            --fqbn esp32:esp32:esp32 \
+            --libraries ./libraries \
+            --output-dir out/gateway_mqtt \
+            --export-binaries \
+            firmware/gateway_mqtt
+
+      - name: Collect flashable binaries
+        run: |
+          mkdir -p artifacts
+          cp out/sensor_espnow/*.bin artifacts/
+          cp out/gateway_mqtt/*.bin artifacts/
+          ls -lh artifacts/
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fdrs-esp32-bins
+          path: artifacts/*.bin
+          retention-days: 30
