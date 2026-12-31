@@ -23,7 +23,10 @@ jobs:
 
       - name: Install Arduino CLI
         uses: arduino/setup-arduino-cli@v1
-
+      - name: List header files in repo and FDRS library
+        run: |
+          find . -maxdepth 4 -name "*.h"
+          ls -la libraries/FDRS libraries/FDRS/src 2>/dev/null || true
       - name: Configure ESP32 core index
         run: |
           arduino-cli config init
