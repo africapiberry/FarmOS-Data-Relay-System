@@ -35,6 +35,15 @@ jobs:
         run: |
           arduino-cli lib install "ArduinoJson" "PubSubClient"
 
+      - name: Stage fork root src into libraries/FDRS
+        run: |
+          mkdir -p libraries/FDRS/src
+          cp -r src/* libraries/FDRS/src/
+          if [ -f library.properties ]; then
+            cp library.properties libraries/FDRS/
+          fi
+          ls -la libraries/FDRS/src | head -n 20    
+
       - name: Compile ESP-NOW Sensor (.bin)
         run: |
           mkdir -p out/sensor_espnow
