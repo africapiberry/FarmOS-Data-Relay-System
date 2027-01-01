@@ -102,7 +102,7 @@ void begin_espnow()
     DBG("Error initializing ESP-NOW");
     return;
   }
-  esp_now_register_send_cb(OnDataSent);
+  esp_now_register_send_cb(esp_now_send_cb_t(OnDataSent));
   esp_now_register_recv_cb(OnDataRecv);
 
   peerInfo.channel = 0;
